@@ -1,0 +1,42 @@
+# ── Claude / Agent instructions (not committed to remote) ──
+CLAUDE.md
+AGENTS.md
+
+# ── Python ──
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# ── Virtual environments ──
+.venv/
+venv/
+env/
+ENV/
+
+# ── Environment variables ──
+.env
+
+# ── Test / coverage artifacts ──
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+
+# ── Uploads (local dev scratch) ──
+uploads/
+
+# ── IDE ──
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ── OS ──
+.DS_Store
+Thumbs.db

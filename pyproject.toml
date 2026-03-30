@@ -1,0 +1,87 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "semantic-search-api"
+version = "0.1.0"
+description = "Semantic Search API — document ingestion and vector similarity search with FastAPI + ChromaDB"
+requires-python = ">=3.12"
+dependencies = [
+    # Web framework
+    "fastapi==0.115.5",
+    "uvicorn[standard]==0.32.1",
+
+    # Database — metadata storage
+    "sqlalchemy[asyncio]==2.0.36",
+    "asyncpg==0.30.0",
+
+    # Validation / settings
+    "pydantic==2.10.3",
+    "pydantic-settings==2.6.1",
+
+    # File upload
+    "python-multipart==0.0.20",
+
+    # Embeddings (local model, no external API cost)
+    "sentence-transformers>=2.2.0",
+
+    # Vector store
+    "chromadb>=0.4.0",
+
+    # PDF parsing
+    "PyPDF2>=3.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.3.4",
+    "pytest-asyncio==0.24.0",
+    "pytest-cov==6.0.0",
+    "httpx==0.28.1",
+    "anyio==4.7.0",
+    "ruff==0.8.4",
+    "mypy==1.13.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "B", "S", "C90"]
+ignore = [
+    "S101",   # allow assert statements (used in tests)
+    "B008",   # allow Depends() in FastAPI function signatures — idiomatic FastAPI
+    "S104",   # allow binding to 0.0.0.0 — intentional inside Docker
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["src"]
+omit = ["*/tests/*"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 70
