@@ -65,9 +65,7 @@ class TestChunkText:
             # Last <overlap> chars of chunk i must match first <overlap> of chunk i+1
             tail = chunks[i][-overlap:]
             head = chunks[i + 1][:overlap]
-            assert tail == head, (
-                f"Overlap mismatch at chunk {i}: tail={tail!r} head={head!r}"
-            )
+            assert tail == head, f"Overlap mismatch at chunk {i}: tail={tail!r} head={head!r}"
 
     def test_no_overlap_produces_non_overlapping_chunks(self) -> None:
         text = "0123456789" * 10  # 100 chars

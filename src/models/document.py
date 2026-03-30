@@ -7,7 +7,7 @@ ChromaDB; this table holds only the lightweight metadata required to list,
 filter, and display documents without hitting the vector store.
 """
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 from sqlalchemy import DateTime, Integer, String, func
@@ -50,5 +50,5 @@ class Document(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),
-        default=lambda: datetime.now(timezone.utc),
+        default=lambda: datetime.now(UTC),
     )

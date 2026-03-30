@@ -97,9 +97,7 @@ async def list_documents(session: AsyncSession) -> list[Document]:
     Returns:
         List of all ``Document`` rows, newest first.
     """
-    result = await session.execute(
-        select(Document).order_by(Document.created_at.desc())
-    )
+    result = await session.execute(select(Document).order_by(Document.created_at.desc()))
     return list(result.scalars().all())
 
 
@@ -122,9 +120,7 @@ async def update_document_status(
     if chunk_count is not None:
         values["chunk_count"] = chunk_count
 
-    await session.execute(
-        update(Document).where(Document.id == document_id).values(**values)
-    )
+    await session.execute(update(Document).where(Document.id == document_id).values(**values))
     await session.commit()
     logger.debug(
         "Updated document id=%s status=%s chunk_count=%s",

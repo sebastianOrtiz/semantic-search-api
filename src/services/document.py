@@ -21,7 +21,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.config import settings
 from src.core.constants import ALLOWED_FILE_TYPES, MAX_FILE_SIZE
-from src.core.exceptions import NotFoundError, ProcessingError, UnsupportedFileTypeError, FileTooLargeError
+from src.core.exceptions import (
+    FileTooLargeError,
+    NotFoundError,
+    ProcessingError,
+    UnsupportedFileTypeError,
+)
 from src.models.document import Document
 from src.services.chunker import chunk_text
 from src.services.embedder import get_embedder
@@ -29,10 +34,12 @@ from src.services.parser import parse_pdf, parse_txt
 from src.store.chromadb import chroma_store
 from src.store.postgres import (
     create_document,
-    delete_document as pg_delete_document,
     get_document,
     list_documents,
     update_document_status,
+)
+from src.store.postgres import (
+    delete_document as pg_delete_document,
 )
 
 logger = logging.getLogger(__name__)
@@ -133,16 +140,14 @@ async def upload_document(
         await update_document_status(session, document.id, "indexed", len(chunks))
         document.status = "indexed"
         document.chunk_count = len(chunks)
-        logger.info(
-            "Document %s indexed successfully — %d chunks", doc_id_str, len(chunks)
-        )
+        logger.info("Document %s indexed successfully — %d chunks", doc_id_str, len(chunks))
         return document
 
     except Exception as exc:
         logger.error("Ingestion failed for document %s: %s", doc_id_str, exc, exc_info=True)
         await update_document_status(session, document.id, "failed")
         document.status = "failed"
-        if isinstance(exc, (ProcessingError, FileTooLargeError, UnsupportedFileTypeError)):
+        if isinstance(exc, ProcessingError | FileTooLargeError | UnsupportedFileTypeError):
             raise
         raise ProcessingError(f"Ingestion pipeline failed: {exc}") from exc
 
@@ -202,9 +207,7 @@ async def remove_document(session: AsyncSession, document_id: UUID) -> None:
     try:
         chroma_store.delete_document(doc_id_str)
     except Exception as exc:
-        logger.warning(
-            "Could not delete ChromaDB entries for document %s: %s", doc_id_str, exc
-        )
+        logger.warning("Could not delete ChromaDB entries for document %s: %s", doc_id_str, exc)
 
     await pg_delete_document(session, document_id)
     logger.info("Document %s deleted", doc_id_str)

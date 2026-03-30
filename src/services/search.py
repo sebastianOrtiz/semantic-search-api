@@ -93,7 +93,7 @@ async def semantic_search(
     # ChromaDB uses cosine distance [0, 2] where 0 = identical.
     # Convert to similarity score [0, 1] where 1 = identical.
     results: list[SearchResult] = []
-    for chunk_text, meta, distance in zip(documents, metadatas, distances):
+    for chunk_text, meta, distance in zip(documents, metadatas, distances, strict=False):
         doc_id_str = meta.get("document_id", "")
         score = max(0.0, 1.0 - distance / 2.0)
 
@@ -103,7 +103,9 @@ async def semantic_search(
                 score=round(score, 6),
                 document_id=doc_id_str,
                 document_filename=doc_id_to_filename.get(doc_id_str, "Unknown"),
-                metadata={k: v for k, v in meta.items() if k not in {"document_id", "document_filename"}},
+                metadata={
+                    k: v for k, v in meta.items() if k not in {"document_id", "document_filename"}
+                },
             )
         )
 

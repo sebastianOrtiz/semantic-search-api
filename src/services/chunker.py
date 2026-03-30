@@ -45,9 +45,7 @@ def chunk_text(
     if chunk_size <= 0:
         raise ValueError(f"chunk_size must be > 0, got {chunk_size}")
     if overlap < 0 or overlap >= chunk_size:
-        raise ValueError(
-            f"overlap must be >= 0 and < chunk_size ({chunk_size}), got {overlap}"
-        )
+        raise ValueError(f"overlap must be >= 0 and < chunk_size ({chunk_size}), got {overlap}")
 
     if not text or not text.strip():
         return []

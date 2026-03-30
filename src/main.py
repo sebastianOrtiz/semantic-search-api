@@ -105,9 +105,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         embedder = create_embedder(settings.EMBEDDING_MODEL)
         embedder.warmup()
     except Exception as exc:
-        logger.warning(
-            "Embedding model warm-up failed — model will load on first request: %s", exc
-        )
+        logger.warning("Embedding model warm-up failed — model will load on first request: %s", exc)
 
     logger.info("%s is ready on port %s", settings.APP_NAME, settings.HTTP_PORT)
     yield
@@ -165,9 +163,7 @@ def create_app() -> FastAPI:
         return JSONResponse(status_code=415, content={"detail": str(exc)})
 
     @app.exception_handler(ProcessingError)
-    async def processing_error_handler(
-        request: Request, exc: ProcessingError
-    ) -> JSONResponse:
+    async def processing_error_handler(request: Request, exc: ProcessingError) -> JSONResponse:
         return JSONResponse(status_code=422, content={"detail": str(exc)})
 
     # ------------------------------------------------------------------

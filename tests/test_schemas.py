@@ -8,7 +8,7 @@ Validates that:
 - Invalid inputs are rejected with ValidationError.
 """
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
@@ -29,7 +29,7 @@ class TestDocumentResponse:
             "file_size": 102400,
             "chunk_count": 12,
             "status": "indexed",
-            "created_at": datetime.now(timezone.utc),
+            "created_at": datetime.now(UTC),
         }
         defaults.update(overrides)
         return DocumentResponse(**defaults)
@@ -63,7 +63,7 @@ class TestDocumentResponse:
             file_size = 4096
             chunk_count = 3
             status = "indexed"
-            created_at = datetime.now(timezone.utc)
+            created_at = datetime.now(UTC)
 
         response = DocumentResponse.model_validate(FakeDocument())
         assert response.filename == "report.txt"
