@@ -21,13 +21,27 @@ import json
 
 WORKSPACE = Path(__file__).resolve().parent.parent.parent.parent
 
-READMES = [
-    ("nexus-crm-api", "apps/nexus-crm-api/README.md"),
-    ("event-driven-service", "apps/event-driven-service/README.md"),
-    ("semantic-search-api", "apps/semantic-search-api/README.md"),
-    ("nexus-crm-dashboard", "apps/nexus-crm-dashboard/README.md"),
-    ("portfolio-web", "apps/portfolio-web/README.md"),
+PROJECTS = [
+    "nexus-crm-api",
+    "event-driven-service",
+    "semantic-search-api",
+    "nexus-crm-dashboard",
+    "portfolio-web",
 ]
+
+
+def find_readmes() -> list[tuple[str, Path]]:
+    """Find READMEs in either monorepo (apps/<project>) or flat (/<project>) layout."""
+    found = []
+    for project in PROJECTS:
+        candidates = [
+            WORKSPACE / "apps" / project / "README.md",  # monorepo (dev)
+            Path("/") / project / "README.md",            # flat layout (server/container)
+            Path.home() / project / "README.md",          # home dir (server as user)
+        ]
+        readme = next((p for p in candidates if p.exists()), None)
+        found.append((project, readme))
+    return found
 
 RED = "\033[91m"
 GREEN = "\033[92m"
@@ -107,10 +121,11 @@ def main() -> None:
     print(f"{YELLOW}Uploading READMEs...{RESET}\n")
     total_chunks = 0
 
-    for project, readme_path in READMES:
-        full_path = WORKSPACE / readme_path
-        if not full_path.exists():
-            print(f"  {RED}SKIP{RESET} {project} — {readme_path} not found")
+    readmes = find_readmes()
+
+    for project, full_path in readmes:
+        if full_path is None:
+            print(f"  {RED}SKIP{RESET} {project} — README.md not found")
             continue
 
         # Copy as .txt (API only accepts pdf/txt)
@@ -128,7 +143,7 @@ def main() -> None:
         finally:
             tmp.unlink(missing_ok=True)
 
-    print(f"\n{GREEN}Seed complete — {len(READMES)} documents, {total_chunks} chunks indexed.{RESET}\n")
+    print(f"\n{GREEN}Seed complete — {len(PROJECTS)} documents, {total_chunks} chunks indexed.{RESET}\n")
 
 
 if __name__ == "__main__":
